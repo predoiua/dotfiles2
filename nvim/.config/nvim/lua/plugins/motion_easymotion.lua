@@ -14,14 +14,15 @@
             { "<Leader>k", "<Plug>(easymotion-k)", mode = "n", desc = "EasyMotion k" },
             { "<Leader>l", "<Plug>(easymotion-lineforward)", mode = "n", desc = "EasyMotion line forward" },
 
-            { "<Leader>f", "<Plug>(easymotion-bd-f)", mode = "n", desc = "EasyMotion bd-f" },
-            --{ "<Leader>f", "<Plug>(easymotion-overwin-f)", mode = "n", desc = "EasyMotion overwin-f" },
+            { "<Leader>w", "<Plug>(easymotion-w)", mode = "n", desc = "EasyMotion w" },
+            --{ "<Leader>f", "<Plug>(easymotion-bd-f)", mode = "n", desc = "EasyMotion bd-f" },
+            { "<Leader>f", "<Plug>(easymotion-overwin-f)", mode = "n", desc = "EasyMotion overwin-f" },
 
             -- similar to t{char} "till before"
             --{ "<Leader>t", "<Plug>(easymotion-t2)", mode = "n", desc = "EasyMotion t2" },
-            --{ "<Leader>t", "<Plug>(easymotion-overwin-t2)", mode = "n", desc = "EasyMotion overwin-t2" },
+            { "<Leader>t", "<Plug>(easymotion-overwin-t2)", mode = "n", desc = "EasyMotion overwin-t2" },
 
-            { "<Leader>s", "<Plug>(easymotion-f2)", mode = "n", desc = "EasyMotion f2" },
-            --{ "<Leader>s", "<Plug>(easymotion-overwin-f2)", mode = "n", desc = "EasyMotion overwin-f2" },
+            --{ "<Leader>s", "<Plug>(easymotion-f2)", mode = "n", desc = "EasyMotion f2" },
+           { "<Leader>s", "<Plug>(easymotion-overwin-f2)", mode = "n", desc = "EasyMotion overwin-f2" },
         }
     }
