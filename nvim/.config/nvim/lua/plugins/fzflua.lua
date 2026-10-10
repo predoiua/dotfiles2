@@ -4,7 +4,18 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     -- or if using mini.icons/mini.nvim
     -- dependencies = { "echasnovski/mini.icons" },
-    opts = {},
+    opts = {
+                winopts = {
+                        width = 0.98,
+                        height = 0.85,
+                        row = 0.5,
+                        col = 0.5,
+                        preview = {
+                                layout = "flex", -- or "horizontal" / "vertical" / "flex"
+                                wrap = "wrap"
+                        },
+                },
+    },
     keys={
         { "<leader>ff", function() require('fzf-lua').files() end, desc="Find Files in project directory" },
         { "<leader>fg", function() require('fzf-lua').live_grep() end, desc="Find by grepping in project directory" },
@@ -13,7 +24,7 @@ return {
         { "<leader>fo", function() require("fzf-lua").oldfiles() end, desc = "[F]ind [O]ld Files", },
         { "<leader>/", function() require("fzf-lua").lgrep_curbuf() end, desc = "[/] Live grep the current buffer", },
 -- code navigation
-        { "<leader>fs", function() require("fzf-lua").lsp_document_symbos() end, desc = "", },
+        { "<leader>fs", function() require("fzf-lua").lsp_document_symbols() end, desc = "", },
         { "<leader>fd", function() require("fzf-lua").diagnostics_document() end, desc = "[F]ind [D]iagnostics", },
 -- git
         { "<leader>gc", function() require("fzf-lua").git_commits() end, desc = "", },
