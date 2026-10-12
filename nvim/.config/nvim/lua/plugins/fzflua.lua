@@ -5,16 +5,22 @@ return {
     -- or if using mini.icons/mini.nvim
     -- dependencies = { "echasnovski/mini.icons" },
     opts = {
-                winopts = {
-                        width = 0.98,
-                        height = 0.85,
-                        row = 0.5,
-                        col = 0.5,
-                        preview = {
-                                layout = "flex", -- or "horizontal" / "vertical" / "flex"
-                                wrap = "wrap"
-                        },
+        files = {
+                -- rg command used for finding files
+                cmd = "rg --files --hidden --follow --glob '!.git/*'",
+                --default
+                --cmd = "rg --files --color never -g '!.git'",
+        },
+        winopts = {
+                width = 0.98,
+                height = 0.85,
+                row = 0.5,
+                col = 0.5,
+                preview = {
+                        layout = "flex", -- or "horizontal" / "vertical" / "flex"
+                        wrap = "wrap"
                 },
+        },
     },
     keys={
         { "<leader>ff", function() require('fzf-lua').files() end, desc="Find Files in project directory" },

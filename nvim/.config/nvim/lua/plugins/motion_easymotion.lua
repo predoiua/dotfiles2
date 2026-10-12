@@ -1,5 +1,9 @@
     return {
         'easymotion/vim-easymotion',
+        init = function()
+            -- Disable default mappings so it doesn't take <leader><leader>
+            vim.g.EasyMotion_do_mapping = 0
+        end,
         config = function()
             vim.g.easymotion_leader_key = '<leader>'
             vim.g.EasyMotion_use_upper = 1
