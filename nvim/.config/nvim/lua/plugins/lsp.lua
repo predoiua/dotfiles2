@@ -38,6 +38,13 @@ return {
         -- If you're wondering about lsp vs treesitter, you can check out the wonderfully
         -- and elegantly composed help section, `:help lsp-vs-treesitter`
 
+        -- Drop nvim's default gr* maps (grn, gra, grr, ...): they make our `gr` wait
+        -- for a second key. Same actions: <leader>cr, <leader>ca, gr, gI, <leader>D.
+        for _, lhs in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx" }) do
+            pcall(vim.keymap.del, "n", lhs)
+            pcall(vim.keymap.del, "x", lhs)
+        end
+
         --  This function gets run when an LSP attaches to a particular buffer.
         --    That is to say, every time a new file is opened that is associated with
         --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
@@ -72,17 +79,13 @@ return {
                 --  the definition of its *type*, not where it was *defined*.
                 map("<leader>D", require("fzf-lua").lsp_typedefs, "Type [D]efinition")
 
-                -- Fuzzy find all the symbols in your current document.
-                --  Symbols are things like variables, functions, types, etc.
-                map("<leader>ds", require("fzf-lua").lsp_document_symbols, "[D]ocument [S]ymbols")
+                -- Symbols: <leader>fs (this file) and <leader>fS (whole project), see fzflua.lua
 
-                -- Fuzzy find all the symbols in your current workspace.
-                --  Similar to document symbols, except searches over your entire project.
-                map("<leader>ws", require("fzf-lua").lsp_live_workspace_symbols, "[W]orkspace [S]ymbols")
+                map("<leader>cf", function() vim.lsp.buf.format({ async = true }) end, "[C]ode [F]ormat", { "n", "x" })
 
                 -- Rename the variable under your cursor.
                 --  Most Language Servers support renaming across files, etc.
-                map("<leader>cr", vim.lsp.buf.rename, "[R]e[n]ame")
+                map("<leader>cr", vim.lsp.buf.rename, "[C]ode [R]ename")
 
                 -- Execute a code action, usually your cursor needs to be on top of an error
                 -- or a suggestion from your LSP for this to activate.
@@ -185,88 +188,67 @@ return {
             },
         })
 
-        -- LSP servers and clients are able to communicate to each other what features they support.
-        --  By default, Neovim doesn't support everything that is in the LSP specification.
-        --  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
-        --  So, we create new capabilities with nvim cmp, and then broadcast that to the servers.
-        local original_capabilities = vim.lsp.protocol.make_client_capabilities()
-        local capabilities = require("blink.cmp").get_lsp_capabilities(original_capabilities)
-        -- capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
+        -- Tell every server what blink.cmp can do (snippets, richer completion, ...).
+        vim.lsp.config("*", {
+            capabilities = require("blink.cmp").get_lsp_capabilities(vim.lsp.protocol.make_client_capabilities()),
+        })
 
-        -- Enable the following language servers
-        --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
-        --
-        --  Add any additional override configuration in the following tables. Available keys are:
-        --  - cmd (table): Override the default command used to start the server
-        --  - filetypes (table): Override the default list of associated filetypes for the server
-        --  - capabilities (table): Override fields in capabilities. Can be used to disable certain LSP features.
-        --  - settings (table): Override the default settings passed when initializing the server.
-        --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
+        -- Use the project's own interpreter, so jumps into installed packages work.
+        local function python_path(root)
+            local candidates = {}
+            if root then
+                table.insert(candidates, root .. "/.venv/bin/python")
+                table.insert(candidates, root .. "/venv/bin/python")
+            end
+            if vim.env.VIRTUAL_ENV then
+                table.insert(candidates, vim.env.VIRTUAL_ENV .. "/bin/python")
+            end
+            for _, path in ipairs(candidates) do
+                if vim.fn.executable(path) == 1 then
+                    return path
+                end
+            end
+        end
+
+        -- Settings here are merged over the defaults shipped by nvim-lspconfig.
+        -- See `:help lspconfig-all`.
         local servers = {
-            --bashls = {},
-            --marksman = {},
-            -- clangd = {},
-            -- gopls = {},
-            --pyright = {},
             rust_analyzer = {},
-            -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
-            --
-            -- Some languages (like typescript) have entire language plugins that can be useful:
-            --    https://github.com/pmizio/typescript-tools.nvim
-            --
-            -- But for many setups, the LSP (`ts_ls`) will work just fine
-            -- ts_ls = {},
-            --
-
-            --lua_ls = {
-                -- cmd = { ... },
-                -- filetypes = { ... },
-                -- capabilities = {},
-                -- settings = {
-                --   Lua = {
-                --     completion = {
-                --       callSnippet = 'Replace',
-                --     },
-                --     -- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
-                --     -- diagnostics = { disable = { 'missing-fields' } },
-                --   },
-                -- },
-            --},
-        }
-
-        -- Ensure the servers and tools above are installed
-        --
-        -- To check the current status of installed tools and/or manually install
-        -- other tools, you can run
-        --    :Mason
-        --
-        -- You can press `g?` for help in this menu.
-        --
-        -- `mason` had to be setup earlier: to configure its options see the
-        -- `dependencies` table for `nvim-lspconfig` above.
-        --
-        -- You can add other tools here that you want Mason to install
-        -- for you, so that they are available from within Neovim.
-        local ensure_installed = vim.tbl_keys(servers or {})
-        --vim.list_extend(ensure_installed, {
-        --    "stylua", -- Used to format Lua code
-        --    "prettierd", -- Used to format javascript and typescript code
-        --})
-        require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
-
-        require("mason-lspconfig").setup({
-            ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
-            automatic_installation = false,
-            handlers = {
-                function(server_name)
-                    local server = servers[server_name] or {}
-                    -- This handles overriding only values explicitly passed
-                    -- by the server configuration above. Useful when disabling
-                    -- certain features of an LSP (for example, turning off formatting for ts_ls)
-                    server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-                    require("lspconfig")[server_name].setup(server)
+            marksman = {}, -- Markdown: headings, links between notes
+            basedpyright = { -- Python: navigation, types, rename
+                before_init = function(_, config)
+                    local path = python_path(config.root_dir)
+                    if path then
+                        config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+                            python = { pythonPath = path },
+                        })
+                    end
+                end,
+                settings = {
+                    basedpyright = {
+                        analysis = {
+                            typeCheckingMode = "standard", -- its default is far noisier
+                            diagnosticMode = "openFilesOnly",
+                        },
+                    },
+                },
+            },
+            ruff = { -- Python: lint and format
+                on_attach = function(client)
+                    -- Leave hover to basedpyright
+                    client.server_capabilities.hoverProvider = false
                 end,
             },
-        })
+        }
+
+        -- Mason installs these. basedpyright and ruff come from `uv tool install`
+        -- (see setup_neovim.sh), because Mason needs python3-venv for PyPI tools.
+        require("mason-tool-installer").setup({ ensure_installed = { "rust_analyzer", "marksman" } })
+        require("mason-lspconfig").setup({ ensure_installed = {}, automatic_enable = false })
+
+        for name, config in pairs(servers) do
+            vim.lsp.config(name, config)
+        end
+        vim.lsp.enable(vim.tbl_keys(servers))
     end,
 }

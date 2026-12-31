@@ -22,3 +22,15 @@ mkdir -p $NVIM
 program=nvim
 stow -v --target=$HOME $program
 echo "Done $program"
+
+# Python and SQL tools. Installed with uv because Mason needs python3-venv for them.
+if command -v uv > /dev/null; then
+    for tool in basedpyright ruff sqlfluff; do
+        command -v $tool > /dev/null || uv tool install $tool
+    done
+else
+    echo "WARNING: uv is not installed, skipping basedpyright, ruff and sqlfluff."
+fi
+
+# ripgrep powers file search, text search and SQL navigation
+command -v rg > /dev/null || echo "WARNING: ripgrep (rg) is not installed."

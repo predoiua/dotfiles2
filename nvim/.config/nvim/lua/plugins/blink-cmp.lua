@@ -90,7 +90,7 @@ return {
                             return vim.tbl_contains(
                                 -- Enable emoji completion only for git commits and markdown.
                                 -- By default, enabled for all file-types.
-                                { "sql" },
+                                { "sql", "plsql" },
                                 vim.o.filetype
                             )
                         end,

@@ -1,0 +1,2 @@
+{"order_id": "B-2001", "customer": "Fjord Books", "ordered_on": "2026-02-20", "status": "paid", "lines": [{"sku": "SHELF-02", "quantity": 5, "unit_price": "118.00"}]}
+{"order_id": "B-2002", "customer": "Blue Harbor", "ordered_on": "2026-03-01", "lines": [{"sku": "LAMP-07", "quantity": 12, "unit_price": "33.25"}, {"sku": "DESK-01", "quantity": 1, "unit_price": "249.90"}]}

@@ -1,0 +1,7 @@
+order_id,customer,ordered_on,status,sku,quantity,unit_price
+A-1001,Northwind,2026-01-05,paid,DESK-01,2,249.90
+A-1001,Northwind,2026-01-05,paid,LAMP-07,4,35.50
+A-1002,Blue Harbor,2026-01-09,shipped,CHAIR-03,10,89.00
+A-1003,Fjord Books,2026-01-12,cancelled,SHELF-02,3,120.00
+A-1004,Northwind,2026-02-02,new,CHAIR-03,1,89.00
+A-1005,O'Brien & Sons,2026-02-14,paid,DESK-01,1,249.90

@@ -2,9 +2,10 @@ return {
     "ahmedkhalf/project.nvim",
     init = function()
         require("project_nvim").setup {
-            -- your configuration comes her
-            -- or leave it empty to use the default settings
-            -- refer to the configuration section below
+            -- Always work from the git root, so file and text searches cover the
+            -- whole repo. The "lsp" method is left out: it uses a removed API.
+            detection_methods = { "pattern" },
+            patterns = { ".git" },
         }
     end
 }

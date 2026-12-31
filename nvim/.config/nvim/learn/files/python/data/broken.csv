@@ -1,0 +1,2 @@
+order_id,customer,ordered_on,status,sku,quantity,unit_price
+C-3001,Acme,2026-03-03,shiped,DESK-01,1,249.90
